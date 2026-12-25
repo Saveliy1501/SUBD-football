@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Участники: {{ tournament.name }} {{ tournament.season }}</h1>
+<div class="card">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-grid">
+      {% for t in teams %}
+      <label class="checkbox">
+        <input type="checkbox" name="team_id" value="{{ t.team_id }}" {{ 'checked' if t.selected }}> {{ t.name }}
+      </label>
+      {% endfor %}
+    </div>
+    <div class="form-actions">
+      <button class="btn">Сохранить</button>
+      <a class="btn secondary" href="{{ url_for('admin_list', name='tournaments') }}">Назад</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

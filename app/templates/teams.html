@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="toolbar">
+  <h1 style="margin:0">Команды</h1>
+  <span class="spacer"></span>
+  {% if is_admin %}<a class="btn" href="{{ url_for('admin_edit', name='teams') }}">Добавить команду</a>{% endif %}
+</div>
+<div class="card table-wrap">
+  <table>
+    <tr><th>Команда</th><th>Город</th><th class="num">Основана</th><th>Стадион</th><th>Главный тренер</th><th class="num">Игроков</th></tr>
+    {% for t in teams %}
+    <tr>
+      <td><a href="{{ url_for('team', team_id=t.team_id) }}"><b>{{ t.name }}</b></a></td>
+      <td>{{ t.city }}</td>
+      <td class="num">{{ t.founded_year or '' }}</td>
+      <td>{{ t.stadium or '—' }}</td>
+      <td>{{ t.head_coach or '—' }}</td>
+      <td class="num">{{ t.players_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

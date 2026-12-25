@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import match_rows %}
+{% block content %}
+<h1>Матчи</h1>
+<form class="toolbar" method="get">
+  <div><label>Турнир</label>
+    <select name="t">
+      <option value="">Все</option>
+      {% for t in tournaments %}<option value="{{ t.tournament_id }}" {{ 'selected' if t.tournament_id == tournament_id }}>{{ t.title }}</option>{% endfor %}
+    </select>
+  </div>
+  <div><label>Команда</label>
+    <select name="team">
+      <option value="">Все</option>
+      {% for t in teams %}<option value="{{ t.team_id }}" {{ 'selected' if t.team_id == team_id }}>{{ t.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div><label>Статус</label>
+    <select name="status">
+      <option value="">Все</option>
+      <option value="FINISHED" {{ 'selected' if status == 'FINISHED' }}>Сыгранные</option>
+      <option value="SCHEDULED" {{ 'selected' if status == 'SCHEDULED' }}>Запланированные</option>
+    </select>
+  </div>
+  <button class="btn">Показать</button>
+  <span class="spacer"></span>
+  {% if is_admin %}<a class="btn" href="{{ url_for('admin_edit', name='matches') }}">Добавить матч</a>{% endif %}
+</form>
+
+<div class="card table-wrap">
+  <p class="muted" style="margin-top:0">Найдено: {{ matches|length }}</p>
+  <table>
+    <tr><th>Дата</th><th>Турнир</th><th class="num">Хозяева</th><th style="text-align:center">Счёт</th><th>Гости</th></tr>
+    {{ match_rows(matches, show_tournament=true) }}
+  </table>
+</div>
+{% endblock %}

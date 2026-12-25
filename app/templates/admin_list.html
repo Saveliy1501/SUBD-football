@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_button %}
+{% block content %}
+<div class="toolbar">
+  <h1 style="margin:0">{{ entity.title }}</h1>
+  <span class="spacer"></span>
+  <a class="btn" href="{{ url_for('admin_edit', name=name) }}">Добавить</a>
+</div>
+<div class="card table-wrap">
+  <p class="muted" style="margin-top:0">Записей: {{ rows|length }}</p>
+  <table>
+    <tr>{% for key, title in entity.columns %}<th>{{ title }}</th>{% endfor %}<th></th></tr>
+    {% for r in rows %}
+    <tr>
+      {% for key, title in entity.columns %}
+      <td>
+        {%- set v = r[key] -%}
+        {%- if v is none -%}
+        {%- elif key == 'match_date' -%}<a href="{{ url_for('match', match_id=r.id) }}">{{ v|dt }}</a>
+        {%- elif key == 'birth_date' -%}{{ v|d }}
+        {%- else -%}{{ v }}{%- endif -%}
+      </td>
+      {% endfor %}
+      <td class="actions">
+        {% if name == 'tournaments' %}<a class="btn secondary small" href="{{ url_for('tournament_teams', tournament_id=r.id) }}">Участники</a>{% endif %}
+        <a class="btn secondary small" href="{{ url_for('admin_edit', name=name, item_id=r.id) }}">Изменить</a>
+        {{ delete_button(url_for('admin_delete', name=name, item_id=r.id)) }}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="{{ entity.columns|length + 1 }}" class="muted">Записей нет</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

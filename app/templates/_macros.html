@@ -1,0 +1,24 @@
+{% macro match_rows(matches, show_tournament=false) %}
+  {% for m in matches %}
+  <tr>
+    <td>{{ m.match_date|dt }}</td>
+    {% if show_tournament %}<td>{{ m.tournament }}</td>{% endif %}
+    <td class="num"><a href="{{ url_for('team', team_id=m.home_team_id) }}">{{ m.home_team }}</a></td>
+    <td class="score" style="text-align:center">
+      <a href="{{ url_for('match', match_id=m.match_id) }}">
+        {% if m.status == 'FINISHED' %}{{ m.home_goals }} : {{ m.away_goals }}{% else %}– : –{% endif %}
+      </a>
+    </td>
+    <td><a href="{{ url_for('team', team_id=m.away_team_id) }}">{{ m.away_team }}</a></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">Нет матчей</td></tr>
+  {% endfor %}
+{% endmacro %}
+
+{% macro delete_button(action, confirm_text='Удалить запись?') %}
+  <form method="post" action="{{ action }}" onsubmit="return confirm('{{ confirm_text }}')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn danger small">Удалить</button>
+  </form>
+{% endmacro %}

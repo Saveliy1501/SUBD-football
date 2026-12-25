@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import match_rows %}
+{% block content %}
+<div class="toolbar">
+  <h1 style="margin:0">Турнирная таблица</h1>
+  <span class="spacer"></span>
+  {% if tournaments %}
+  <form method="get">
+    <select name="t" onchange="this.form.submit()">
+      {% for t in tournaments %}
+      <option value="{{ t.tournament_id }}" {{ 'selected' if t.tournament_id == tournament_id }}>{{ t.title }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  {% endif %}
+</div>
+
+{% if not tournaments %}
+<div class="card muted">Турниров пока нет.</div>
+{% else %}
+<div class="grid">
+  <div>
+    <div class="card table-wrap">
+      <table>
+        <tr>
+          <th class="num">#</th><th>Команда</th>
+          <th class="num">И</th><th class="num">В</th><th class="num">Н</th><th class="num">П</th>
+          <th class="num">Мячи</th><th class="num">±</th><th class="num">О</th>
+        </tr>
+        {% for s in standings %}
+        <tr>
+          <td class="num">{{ s.place }}</td>
+          <td><a href="{{ url_for('team', team_id=s.team_id) }}">{{ s.team_name }}</a></td>
+          <td class="num">{{ s.played }}</td><td class="num">{{ s.won }}</td>
+          <td class="num">{{ s.drawn }}</td><td class="num">{{ s.lost }}</td>
+          <td class="num">{{ s.goals_for }}–{{ s.goals_against }}</td>
+          <td class="num">{{ '%+d'|format(s.goal_diff) }}</td>
+          <td class="num pts">{{ s.points }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="muted">В турнире нет команд</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <div class="card table-wrap">
+      <h2>Последние результаты</h2>
+      <table>{{ match_rows(recent) }}</table>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Бомбардиры</h2>
+      <table>
+        {% for s in scorers %}
+        <tr>
+          <td class="num">{{ loop.index }}</td>
+          <td>{{ s.player }}<br><small class="muted">{{ s.team or '—' }}</small></td>
+          <td class="num pts">{{ s.goals }}{% if s.penalties %} <small class="muted">({{ s.penalties }} пен.)</small>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td class="muted">Голов пока нет</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Ближайшие матчи</h2>
+      <table>{{ match_rows(upcoming) }}</table>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

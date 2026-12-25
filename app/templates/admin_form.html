@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ entity.title }}: {{ 'изменение' if item_id else 'новая запись' }}</h1>
+<div class="card">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-grid">
+      {% for f in entity.fields %}
+      <div>
+        <label for="{{ f.name }}">{{ f.label }}{% if f.required %} *{% endif %}</label>
+        {% if f.type == 'select' %}
+        <select id="{{ f.name }}" name="{{ f.name }}" {{ 'required' if f.required }}>
+          {% if not f.required %}<option value="">—</option>{% endif %}
+          {% for value, label in options[f.name] %}
+          <option value="{{ value }}" {{ 'selected' if value|string == current[f.name] }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        {% else %}
+        <input id="{{ f.name }}" name="{{ f.name }}" value="{{ current[f.name] }}"
+               type="{{ {'number': 'number', 'date': 'date', 'datetime': 'datetime-local'}.get(f.type, 'text') }}"
+               {% if f.maxlength %}maxlength="{{ f.maxlength }}"{% endif %}
+               {% if f.min is not none %}min="{{ f.min }}"{% endif %}
+               {% if f.max is not none %}max="{{ f.max }}"{% endif %}
+               {{ 'required' if f.required }}>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="form-actions">
+      <button class="btn">Сохранить</button>
+      <a class="btn secondary" href="{{ url_for('admin_list', name=name) }}">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

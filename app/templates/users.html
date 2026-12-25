@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_button %}
+{% block content %}
+<div class="toolbar">
+  <h1 style="margin:0">Пользователи</h1>
+  <span class="spacer"></span>
+  <a class="btn" href="{{ url_for('user_edit') }}">Создать пользователя</a>
+</div>
+<div class="card table-wrap">
+  <table>
+    <tr><th>Логин</th><th>ФИО</th><th>Роль</th><th>Статус</th><th>Создан</th><th>Последний вход</th><th></th></tr>
+    {% for u in users %}
+    <tr>
+      <td><b>{{ u.login }}</b>{% if u.user_id == current_user.user_id %} <small class="muted">(вы)</small>{% endif %}</td>
+      <td>{{ u.full_name }}</td>
+      <td><span class="badge {{ 'admin' if u.role == 'ADMIN' }}">{{ u.role_name }}</span></td>
+      <td>{% if u.is_active == 'Y' %}активен{% else %}<span class="badge off">заблокирован</span>{% endif %}</td>
+      <td>{{ u.created_at|d }}</td>
+      <td>{{ u.last_login|dt if u.last_login else '—' }}</td>
+      <td class="actions">
+        <a class="btn secondary small" href="{{ url_for('audit_log', login=u.login) }}">Журнал</a>
+        <a class="btn secondary small" href="{{ url_for('user_edit', user_id=u.user_id) }}">Изменить</a>
+        {% if u.user_id != current_user.user_id %}
+        {{ delete_button(url_for('user_delete', user_id=u.user_id), 'Удалить пользователя ' ~ u.login ~ '?') }}
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

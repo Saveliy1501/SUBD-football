@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Журнал действий</h1>
+<form class="toolbar" method="get">
+  <div><label>Пользователь</label><input name="login" value="{{ f.login or '' }}" style="width:130px"></div>
+  <div><label>Действие</label>
+    <select name="action">
+      <option value="">Все</option>
+      {% for a, title in [('LOGIN','Вход'), ('LOGIN_FAILED','Неудачный вход'), ('LOGOUT','Выход'),
+                          ('INSERT','Добавление'), ('UPDATE','Изменение'), ('DELETE','Удаление')] %}
+      <option value="{{ a }}" {{ 'selected' if f.action == a }}>{{ title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div><label>Таблица</label>
+    <select name="table_name">
+      <option value="">Все</option>
+      {% for t in tables %}<option {{ 'selected' if f.table_name == t }}>{{ t }}</option>{% endfor %}
+    </select>
+  </div>
+  <div><label>С даты</label><input type="date" name="date_from" value="{{ f.date_from or '' }}"></div>
+  <div><label>По дату</label><input type="date" name="date_to" value="{{ f.date_to or '' }}"></div>
+  <button class="btn">Показать</button>
+  <a class="btn secondary" href="{{ url_for('audit_log') }}">Сбросить</a>
+</form>
+
+<div class="card table-wrap">
+  <p class="muted" style="margin-top:0">Найдено событий: {{ total }}</p>
+  <table>
+    <tr><th>Время</th><th>Пользователь</th><th>Действие</th><th>Таблица</th><th class="num">ID</th><th>Подробности</th></tr>
+    {% for r in rows %}
+    <tr>
+      <td style="white-space:nowrap">{{ r.log_time.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+      <td>{{ r.login or '—' }}</td>
+      <td><span class="badge {{ r.action }}">{{ r.action }}</span></td>
+      <td>{{ r.table_name or '' }}</td>
+      <td class="num">{{ r.record_id or '' }}</td>
+      <td>{{ r.details or '' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted">Событий нет</td></tr>
+    {% endfor %}
+  </table>
+
+  {% if pages > 1 %}
+  <div class="pager">
+    {% set args = request.args.to_dict() %}
+    {% if page > 1 %}{% set _ = args.update(page=page - 1) %}<a class="btn secondary small" href="{{ url_for('audit_log', **args) }}">← Назад</a>{% endif %}
+    <span class="muted">Страница {{ page }} из {{ pages }}</span>
+    {% if page < pages %}{% set _ = args.update(page=page + 1) %}<a class="btn secondary small" href="{{ url_for('audit_log', **args) }}">Вперёд →</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

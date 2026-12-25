@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Футбольная лига{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if current_user %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}">⚽ Футбольная лига</a>
+  <nav>
+    <a href="{{ url_for('index') }}">Главная</a>
+    <a href="{{ url_for('teams') }}">Команды</a>
+    <a href="{{ url_for('players') }}">Игроки</a>
+    <a href="{{ url_for('matches') }}">Матчи</a>
+    {% if is_admin %}
+    <details class="menu">
+      <summary>Администрирование</summary>
+      <div class="menu-items">
+        {% for key, e in entities.items() %}
+        <a href="{{ url_for('admin_list', name=key) }}">{{ e.title }}</a>
+        {% endfor %}
+        <hr>
+        <a href="{{ url_for('users') }}">Пользователи</a>
+        <a href="{{ url_for('audit_log') }}">Журнал действий</a>
+      </div>
+    </details>
+    {% endif %}
+  </nav>
+  <div class="user">
+    <span>{{ current_user.full_name }} <small>({{ 'администратор' if is_admin else 'пользователь' }})</small></span>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="link">Выйти</button>
+    </form>
+  </div>
+</header>
+{% endif %}
+
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

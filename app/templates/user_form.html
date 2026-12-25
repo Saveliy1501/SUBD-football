@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ 'Пользователь ' ~ user.login if user and user.user_id else 'Новый пользователь' }}</h1>
+<div class="card">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-grid">
+      <div>
+        <label for="login">Логин *</label>
+        {% if user and user.user_id %}
+        <input id="login" value="{{ user.login }}" disabled>
+        {% else %}
+        <input id="login" name="login" value="{{ user.login if user else '' }}" required
+               pattern="[A-Za-z0-9_.\-]{3,30}" title="3–30 символов: латинские буквы, цифры, _ . -">
+        {% endif %}
+      </div>
+      <div>
+        <label for="full_name">ФИО *</label>
+        <input id="full_name" name="full_name" value="{{ user.full_name if user else '' }}" maxlength="100" required>
+      </div>
+      <div>
+        <label for="password">{{ 'Новый пароль (оставьте пустым, чтобы не менять)' if user and user.user_id else 'Пароль *' }}</label>
+        <input id="password" name="password" type="password" minlength="6"
+               {{ '' if user and user.user_id else 'required' }} autocomplete="new-password">
+      </div>
+      <div>
+        <label for="role_id">Роль</label>
+        <select id="role_id" name="role_id" {{ 'disabled' if is_self }}>
+          {% for r in roles %}
+          <option value="{{ r.role_id }}" {{ 'selected' if user and user.role_id == r.role_id or not user and r.role_id == 2 }}>{{ r.name }}</option>
+          {% endfor %}
+        </select>
+        {% if is_self %}<input type="hidden" name="role_id" value="{{ user.role_id }}">{% endif %}
+      </div>
+      {% if user and user.user_id %}
+      <div>
+        <label>&nbsp;</label>
+        <label class="checkbox">
+          <input type="checkbox" name="is_active" value="Y" {{ 'checked' if user.is_active == 'Y' }} {{ 'disabled' if is_self }}>
+          Учётная запись активна
+        </label>
+        {% if is_self %}<input type="hidden" name="is_active" value="Y">{% endif %}
+      </div>
+      {% else %}
+      <input type="hidden" name="is_active" value="Y">
+      {% endif %}
+    </div>
+    <div class="form-actions">
+      <button class="btn">Сохранить</button>
+      <a class="btn secondary" href="{{ url_for('users') }}">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

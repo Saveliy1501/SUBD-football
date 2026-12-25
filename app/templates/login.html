@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Вход — Футбольная лига{% endblock %}
+{% block content %}
+<div class="card login-box">
+  <h1>⚽ Футбольная лига</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="login">Логин</label>
+    <input id="login" name="login" autofocus required>
+    <label for="password">Пароль</label>
+    <input id="password" name="password" type="password" required>
+    <button class="btn">Войти</button>
+  </form>
+</div>
+{% endblock %}

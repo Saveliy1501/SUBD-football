@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_button %}
+{% block title %}{{ match.home_team }} — {{ match.away_team }}{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <span class="muted">{{ match.tournament }} · {{ match.match_date|dt }}{% if match.stadium %} · стадион «{{ match.stadium }}»{% endif %}</span>
+  <span class="spacer"></span>
+  {% if is_admin %}<a class="btn secondary" href="{{ url_for('admin_edit', name='matches', item_id=match.match_id) }}">Редактировать матч</a>{% endif %}
+</div>
+
+<div class="card">
+  <div class="scoreboard">
+    <a class="team home" href="{{ url_for('team', team_id=match.home_team_id) }}">{{ match.home_team }}</a>
+    <span class="big">{% if match.status == 'FINISHED' %}{{ match.home_goals }} : {{ match.away_goals }}{% else %}– : –{% endif %}</span>
+    <a class="team" href="{{ url_for('team', team_id=match.away_team_id) }}">{{ match.away_team }}</a>
+  </div>
+  {% if match.status != 'FINISHED' %}<p class="muted" style="text-align:center">Матч ещё не сыгран</p>
+  {% elif is_admin and goals|length != match.home_goals + match.away_goals %}
+  <div class="flash error" style="margin:8px 0 0">
+    Внесено голов: {{ goals|length }}, а по счёту должно быть {{ match.home_goals + match.away_goals }}.
+    Исправьте счёт матча или список голов.
+  </div>
+  {% endif %}
+</div>
+
+<div class="card table-wrap">
+  <h2>Голы</h2>
+  <table>
+    <tr><th class="num">Минута</th><th>Автор</th><th>Команда</th><th>Тип</th>{% if is_admin %}<th></th>{% endif %}</tr>
+    {% for g in goals %}
+    <tr>
+      <td class="num">{{ g.minute }}'</td>
+      <td>{{ g.player }}</td>
+      <td>{{ match.home_team if g.team_id == match.home_team_id else match.away_team if g.team_id == match.away_team_id else '—' }}</td>
+      <td>{{ g.goal_type }}</td>
+      {% if is_admin %}<td class="actions">{{ delete_button(url_for('delete_goal', goal_id=g.goal_id), 'Удалить гол?') }}</td>{% endif %}
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="muted">Голов нет</td></tr>
+    {% endfor %}
+  </table>
+
+  {% if is_admin and match.status == 'FINISHED' %}
+  <h2 style="margin-top:20px">Добавить гол</h2>
+  <form class="toolbar" method="post" action="{{ url_for('add_goal', match_id=match.match_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div><label>Игрок</label>
+      <select name="player_id" required>
+        {% for p in match_players %}<option value="{{ p.player_id }}">{{ p.label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label>Минута</label><input name="minute" type="number" min="1" max="120" required style="width:90px"></div>
+    <div><label>Тип</label>
+      <select name="goal_type"><option>Игра</option><option>Пенальти</option><option>Автогол</option></select>
+    </div>
+    <button class="btn">Добавить</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

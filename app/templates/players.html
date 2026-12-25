@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Игроки</h1>
+<form class="toolbar" method="get">
+  <div><label>Фамилия начинается с</label><input name="q" value="{{ q }}" placeholder="например, Ко"></div>
+  <div><label>Команда</label>
+    <select name="team">
+      <option value="">Все</option>
+      {% for t in teams %}<option value="{{ t.team_id }}" {{ 'selected' if t.team_id == team_id }}>{{ t.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div><label>Позиция</label>
+    <select name="position">
+      <option value="">Все</option>
+      {% for p in ['Вратарь', 'Защитник', 'Полузащитник', 'Нападающий'] %}
+      <option {{ 'selected' if p == position }}>{{ p }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="btn">Найти</button>
+  <a class="btn secondary" href="{{ url_for('players') }}">Сбросить</a>
+  <span class="spacer"></span>
+  {% if is_admin %}<a class="btn" href="{{ url_for('admin_edit', name='players') }}">Добавить игрока</a>{% endif %}
+</form>
+
+<div class="card table-wrap">
+  <p class="muted" style="margin-top:0">Найдено: {{ players|length }}</p>
+  <table>
+    <tr><th>Игрок</th><th>Команда</th><th class="num">№</th><th>Позиция</th><th>Дата рождения</th><th class="num">Голы</th>{% if is_admin %}<th></th>{% endif %}</tr>
+    {% for p in players %}
+    <tr>
+      <td>{{ p.last_name }} {{ p.first_name }}</td>
+      <td>{% if p.team_id %}<a href="{{ url_for('team', team_id=p.team_id) }}">{{ p.team }}</a>{% else %}<span class="muted">свободный агент</span>{% endif %}</td>
+      <td class="num">{{ p.shirt_number or '' }}</td>
+      <td>{{ p.position }}</td>
+      <td>{{ p.birth_date|d }}</td>
+      <td class="num">{{ p.goals }}</td>
+      {% if is_admin %}<td class="actions"><a href="{{ url_for('admin_edit', name='players', item_id=p.player_id) }}">изменить</a></td>{% endif %}
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="muted">Ничего не найдено</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_macros.html" import match_rows %}
+{% block title %}{{ team.name }} — Футбольная лига{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div>
+    <h1 style="margin:0">{{ team.name }}</h1>
+    <span class="muted">{{ team.city }}{% if team.founded_year %}, основана в {{ team.founded_year }}{% endif %}
+      {% if team.stadium %} · стадион «{{ team.stadium }}» ({{ team.capacity }} мест){% endif %}</span>
+  </div>
+  <span class="spacer"></span>
+  {% if is_admin %}<a class="btn secondary" href="{{ url_for('admin_edit', name='teams', item_id=team.team_id) }}">Редактировать</a>{% endif %}
+</div>
+
+<div class="grid">
+  <div>
+    <div class="card table-wrap">
+      <h2>Состав</h2>
+      <table>
+        <tr><th class="num">№</th><th>Игрок</th><th>Позиция</th><th>Дата рождения</th><th class="num">Возраст</th><th class="num">Голы</th>{% if is_admin %}<th></th>{% endif %}</tr>
+        {% for p in players %}
+        <tr>
+          <td class="num">{{ p.shirt_number or '' }}</td>
+          <td>{{ p.last_name }} {{ p.first_name }}</td>
+          <td>{{ p.position }}</td>
+          <td>{{ p.birth_date|d }}</td>
+          <td class="num">{{ p.age }}</td>
+          <td class="num">{{ p.goals }}</td>
+          {% if is_admin %}<td class="actions"><a href="{{ url_for('admin_edit', name='players', item_id=p.player_id) }}">изменить</a></td>{% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="muted">Игроков нет</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <div class="card table-wrap">
+      <h2>Последние матчи</h2>
+      <table>{{ match_rows(matches, show_tournament=true) }}</table>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Тренерский штаб</h2>
+      <table>
+        {% for c in coaches %}
+        <tr><td>{{ c.last_name }} {{ c.first_name }}<br><small class="muted">{{ c.role_name }}, {{ c.category }}</small></td></tr>
+        {% else %}
+        <tr><td class="muted">Не указан</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Выступления в турнирах</h2>
+      <table>
+        <tr><th>Турнир</th><th class="num">И</th><th class="num">В-Н-П</th><th class="num">О</th></tr>
+        {% for s in stats %}
+        <tr>
+          <td>{{ s.tournament }}</td>
+          <td class="num">{{ s.played }}</td>
+          <td class="num">{{ s.won }}-{{ s.drawn }}-{{ s.lost }}</td>
+          <td class="num pts">{{ s.points }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
